@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: checkout-config
+  namespace: {{ .Release.Namespace }}
+data:
+  PORT: "3004"
+  OTEL_SERVICE_NAME: "checkout-service"
+  OTEL_RESOURCE_ATTRIBUTES: "service.namespace=ecommerce"
+  DB_HOST: "postgres"
+  DB_PORT: "5432"
+  DB_NAME: "checkout_db"
+  DB_USER: "postgres"
+  PRODUCT_SERVICE_URL: http://products-service
+  CART_SERVICE_URL: http://cart-service
+  ORDER_SERVICE_URL: http://orders-service
+  PAYMENT_SERVICE_URL: http://payment-service

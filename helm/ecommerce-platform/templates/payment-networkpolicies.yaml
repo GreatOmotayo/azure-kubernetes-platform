@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: payment-network-policy
+spec:
+  podSelector:
+    matchLabels:
+      app: payment-service
+  policyTypes:
+    - Ingress
+
+  # 3. Ingress Rules (Incoming Traffic)
+  ingress:
+    - from:
+        # Allow traffic from a specific namespace
+        - namespaceSelector:
+            matchLabels:
+              environment: {{ .Release.Namespace }}
+        # OR allow traffic from pods with specific labels in the SAME namespace
+        - podSelector:
+            matchLabels:
+              app: checkout-service
+      ports:
+        - protocol: TCP
+          port: 3003

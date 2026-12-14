@@ -1,0 +1,104 @@
+{{- if .Values.services.payment.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name:  payment-service
+  labels:
+    app:  payment-service
+spec:
+  selector:
+    matchLabels:
+      app: payment-service
+  replicas: {{ .Values.services.payment.replicas }}
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app:  payment-service
+        azure.workload.identity/use: "true"
+    spec:
+      terminationGracePeriodSeconds: 30
+      serviceAccountName: application
+      containers:
+      - name:  payment-service
+        image:  {{ .Values.global.imageRegistry }}/{{ .Values.services.payment.image }}:{{ .Values.services.payment.tag | default .Values.global.imageTag }}
+        imagePullPolicy: "{{ .Values.global.imagePullPolicy }}"
+        resources:
+          requests:
+            cpu: 100m
+            memory: 100Mi
+          limits:
+            cpu: 100m
+            memory: 100Mi
+        startupProbe:
+            httpGet:
+              path: /healthy/live
+              port: http-payment
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 30
+        livenessProbe:
+          httpGet:
+            path: /healthy/live
+            port: http-payment
+          initialDelaySeconds: 5
+          timeoutSeconds: 5
+          successThreshold: 1
+          failureThreshold: 3
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /healthy/ready
+            port: http-payment
+          initialDelaySeconds: 5
+          timeoutSeconds: 2
+          successThreshold: 1
+          failureThreshold: 3
+          periodSeconds: 10
+        envFrom:
+          - configMapRef:
+              name: payment-config
+        env:
+          - name: NODE_ENV
+            value: {{ .Release.Namespace | quote }}
+          - name: APPLICATIONINSIGHTS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: ecommerce-secrets
+                key: application_connection_string
+          - name: DB_HOST
+            valueFrom:
+              secretKeyRef:
+                name: ecommerce-secrets
+                key: POSTGRESQL_HOSTNAME
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: ecommerce-secrets
+                key: DB_PASSWORD
+        volumeMounts:
+          - name: secret-store
+            mountPath: /mnt/secret-store
+            readOnly: true
+        ports:
+          - name: http-payment
+            containerPort:  {{ .Values.services.payment.port }}
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+      volumes:
+        - name: secret-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: azure-kv-provider
+{{- end }}

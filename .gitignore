@@ -1,0 +1,12 @@
+# Terraform variables and secrets
+*.tfvars
+*.tfvars.json
+
+# Terraform state
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Terraform crash logs
+crash.log
+crash.*.log

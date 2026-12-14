@@ -1,0 +1,17 @@
+{{- if .Values.services.payment.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-service
+  labels:
+    app: payment-service
+spec:
+  selector:
+    app: payment-service
+  type: ClusterIP
+  ports:
+    - name: http-payment
+      protocol: TCP
+      port: 80
+      targetPort: http-payment
+{{- end }}

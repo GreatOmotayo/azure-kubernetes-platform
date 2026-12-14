@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: products-config
+  namespace: {{ .Release.Namespace }}
+data:
+  PORT: "3000"
+  OTEL_SERVICE_NAME: "products-service"
+  OTEL_RESOURCE_ATTRIBUTES: "service.namespace=ecommerce"
+  DB_PORT: "5432"
+  DB_NAME: "product_db"
+  DB_USER: "postgres"

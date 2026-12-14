@@ -1,0 +1,50 @@
+global:
+  imageRegistry: "acrakskubernetesdev.azurecr.io"
+  imageTag: "1.0.0"
+  imagePullPolicy: IfNotPresent
+  tenantID: "175d86cd-6e18-4ee9-84a6-c6b0d003ecc9"
+
+cluster_group:
+  objectID: "6c51268d-228f-43f3-88ae-cdaa3b72896d"
+
+keyvault:
+  name: "kvakskubernetesdev"
+  
+managed_identity:
+  clientID: "6f01f39d-59d4-467d-ad54-5142303c080c"
+
+services:
+  products:
+    enabled: true
+    image: products-service
+    tag: "1.0.7"
+    port: 3001
+    replicas: 2
+  
+  cart:
+    enabled: true
+    image: cart-service
+    tag: "1.0.7"
+    port: 3002
+    replicas: 1
+  
+  orders:
+    enabled: true
+    image: order-service
+    tag: "1.0.7"
+    port: 3003
+    replicas: 1
+
+  payment:
+    enabled: true
+    image: payment-service
+    tag: "1.0.7"
+    port: 3004
+    replicas: 1
+
+  checkout:
+    enabled: true
+    image: checkout-service
+    tag: "1.0.7"
+    port: 3005
+    replicas: 1

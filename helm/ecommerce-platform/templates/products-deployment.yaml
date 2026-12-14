@@ -1,0 +1,139 @@
+{{- if .Values.services.products.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name:  products-service
+  labels:
+    app:  products-service
+spec:
+  selector:
+    matchLabels:
+      app: products-service
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.services.products.replicas }}
+  {{- end }}
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app:  products-service
+        azure.workload.identity/use: "true"
+    spec:
+      terminationGracePeriodSeconds: 30
+      serviceAccountName: application
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: workload
+                    operator: In
+                    values: ["application"]  
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values: [ "products-service" ]
+                topologyKey: "kubernetes.io/hostname"
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: products-service
+      containers:
+      - name:  products-service
+        image:  {{ .Values.global.imageRegistry }}/{{ .Values.services.products.image }}:{{ .Values.services.products.tag | default .Values.global.imageTag }}
+        imagePullPolicy: "{{ .Values.global.imagePullPolicy }}"
+        resources:
+          requests:
+            cpu: 100m
+            memory: 100Mi
+          limits:
+            cpu: 100m
+            memory: 100Mi
+        startupProbe:
+            httpGet:
+              path: /healthy/live
+              port: http-product
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 30
+        livenessProbe:
+          httpGet:
+            path: /healthy/live
+            port: http-product
+          initialDelaySeconds: 5
+          timeoutSeconds: 5
+          successThreshold: 1
+          failureThreshold: 3
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /healthy/ready
+            port: http-product
+          initialDelaySeconds: 5
+          timeoutSeconds: 2
+          successThreshold: 1
+          failureThreshold: 3
+          periodSeconds: 10
+        envFrom:
+          - configMapRef:
+              name: products-config
+        env:
+          - name: APPLICATIONINSIGHTS_INSTRUMENTATION_LOGGING_LEVEL
+            value: "VERBOSE"
+
+          - name: APPLICATIONINSIGHTS_LOG_DESTINATION
+            value: "file+console"
+
+          - name: APPLICATIONINSIGHTS_LOGDIR
+            value: "/tmp"
+          - name: NODE_ENV
+            value: {{ .Release.Namespace | quote }}
+          - name: APPLICATIONINSIGHTS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: ecommerce-secrets
+                key: application_connection_string
+          - name: DB_HOST
+            valueFrom:
+              secretKeyRef:
+                name: ecommerce-secrets
+                key: POSTGRESQL_HOSTNAME
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: ecommerce-secrets
+                key: DB_PASSWORD
+        volumeMounts:
+          - name: secret-store
+            mountPath: /mnt/secret-store
+            readOnly: true
+        ports:
+          - name: http-product
+            containerPort:  {{ .Values.services.products.port }}
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+      volumes:
+        - name: secret-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: azure-kv-provider
+{{- end }}

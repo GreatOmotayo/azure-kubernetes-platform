@@ -1,0 +1,18 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: {{ .Release.Namespace }}         # Change to your target namespace
+  name: developer  # Name of the Role
+rules:
+- apiGroups: ["","apps"]           
+  resources: 
+    - pods
+    - pods/log
+    - services
+    - configmaps
+    - deployments
+    - replicasets
+    - statefulsets
+    - endpoints
+    - events
+  verbs: ["get", "list", "watch"] # Permitted actions

@@ -1,0 +1,17 @@
+{{- if .Values.services.checkout.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkout-service
+  labels:
+    app: checkout-service
+spec:
+  selector:
+    app: checkout-service
+  type: ClusterIP
+  ports:
+    - name: http-checkout
+      protocol: TCP
+      port: 80
+      targetPort: http-checkout
+{{- end }}

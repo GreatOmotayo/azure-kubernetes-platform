@@ -1,0 +1,30 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: products-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: products-service
+  
+  minReplicas: 1
+  maxReplicas: 1
+
+  # Scaling triggers (Metrics)
+  metrics:
+    # Trigger 1: CPU Utilization
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70 # Scale up if average CPU across pods exceeds 70%
+
+    # Trigger 2: Memory Utilization
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80 # Scale up if average Memory across pods exceeds 80%

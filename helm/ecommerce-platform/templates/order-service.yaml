@@ -1,0 +1,17 @@
+{{- if .Values.services.orders.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-service
+  labels:
+    app: orders-service
+spec:
+  selector:
+    app: orders-service
+  type: ClusterIP
+  ports:
+    - name: http-order
+      protocol: TCP
+      port: 80
+      targetPort: http-order
+{{- end }}

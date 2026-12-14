@@ -1,0 +1,17 @@
+{{- if .Values.services.cart.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: cart-service
+  labels:
+    app: cart-service
+spec:
+  selector:
+    app: cart-service
+  type: ClusterIP
+  ports:
+    - name: http-cart
+      protocol: TCP
+      port: 80
+      targetPort: http-cart
+{{- end }}
