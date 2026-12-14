@@ -1,0 +1,6 @@
+user_principal_id   = ""
+group_principal_id  = ""
+alert_email_address = ""
+postgresql_admin_password = ""
+postgresql_user_password = ""
+public_application_url = ""

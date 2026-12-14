@@ -10,3 +10,6 @@
 # Terraform crash logs
 crash.log
 crash.*.log
+
+# Allow example variable files
+!*.tfvars.example
